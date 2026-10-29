@@ -99,11 +99,11 @@ async function submit(): Promise<void> {
         Secure laboratory access
       </p>
       <h1 class="display text-4xl leading-[1.02] tracking-tight sm:text-[2.9rem]">
-        Sign in to the<br />laboratory.
+        Sign in to your<br />laboratory.
       </h1>
       <p class="mt-4 max-w-sm text-sm leading-relaxed text-muted">
-        Use the credentials issued by your laboratory administrator. Every action is tied to your
-        name and recorded in the audit log.
+        Access every laboratory discipline from one secure workspace. Every action is tied to
+        your name and recorded in the audit log.
       </p>
     </div>
 

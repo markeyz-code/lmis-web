@@ -16,16 +16,16 @@
             class="mb-5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-accent"
           >
             <span class="h-1.5 w-1.5 bg-accent" aria-hidden="true" />
-            Histopathology operations
+            Medical laboratory operations
           </p>
           <h1 class="display text-[3.6rem] leading-[0.98] tracking-tight text-rail-ink">
-            Every block.<br />
-            Every slide.<br />
+            Every specimen.<br />
+            Every result.<br />
             <span class="text-accent">Accounted for.</span>
           </h1>
           <p class="mt-6 max-w-sm text-sm leading-relaxed text-rail-muted">
-            From accession to archive, the specimen writes its own history. Immutable custody,
-            synoptic reporting, and turnaround control built for the way laboratories actually work.
+            From accession to release, every specimen writes its own history. Immutable custody,
+            multi-discipline results, quality control and turnaround tracking built for the way laboratories actually work.
           </p>
 
           <div class="mt-10 grid max-w-sm grid-cols-3 gap-px bg-rail-line text-[10px]">
@@ -36,12 +36,12 @@
               <span class="mt-1 block font-display text-2xl">A</span>
             </div>
             <div class="bg-rail p-3">
-              <span class="block font-mono uppercase tracking-[0.16em] text-rail-muted">Block</span>
+              <span class="block font-mono uppercase tracking-[0.16em] text-rail-muted">Case</span>
               <span class="mt-1 block font-display text-2xl">A1</span>
             </div>
             <div class="bg-rail p-3">
-              <span class="block font-mono uppercase tracking-[0.16em] text-rail-muted">Slide</span>
-              <span class="mt-1 block font-display text-2xl">A1-1</span>
+              <span class="block font-mono uppercase tracking-[0.16em] text-rail-muted">Result</span>
+              <span class="mt-1 block font-display text-2xl">Final</span>
             </div>
           </div>
         </div>
@@ -50,7 +50,7 @@
           <div
             class="flex items-center justify-between gap-4 font-mono text-[9px] uppercase tracking-[0.16em] text-rail-muted"
           >
-            <span>Phase 2 / 3 · Tracking, portal &amp; interoperability</span>
+            <span>Multi-discipline clinical system</span>
             <span>v6.0</span>
           </div>
         </div>
