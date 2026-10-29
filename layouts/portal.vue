@@ -19,7 +19,7 @@ async function signOut(): Promise<void> {
             {{ auth.lab?.code ?? 'Referral portal' }}
           </p>
           <p class="line-clamp-1 text-xs text-rail-ink">
-            {{ auth.lab?.name ?? 'Histopathology laboratory' }}
+            {{ auth.lab?.name ?? 'Laboratory' }}
           </p>
         </div>
 
