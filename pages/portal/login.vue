@@ -14,7 +14,7 @@ const sent = ref(false);
 const error = ref<string | null>(null);
 const fieldErrors = reactive<Record<string, string>>({});
 const debugCode = ref<string | null>(null);
-const form = reactive({ labCode: 'HISTO', email: '', code: '' });
+const form = reactive({ labCode: 'LAGOS', email: '', code: '' });
 
 function clearErrors(): void {
   error.value = null;
@@ -157,7 +157,7 @@ onMounted(async () => {
           id="portal-lab"
           v-model="form.labCode"
           class="input font-mono uppercase tracking-widest"
-          placeholder="HISTO"
+          placeholder="LAGOS"
         />
       </FormField>
       <FormField

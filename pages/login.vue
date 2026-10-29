@@ -10,7 +10,7 @@ const router = useRouter();
 const toast = useToast();
 
 const form = reactive({
-  labCode: 'HISTO',
+  labCode: 'LAGOS',
   email: '',
   password: '',
 });
@@ -29,14 +29,14 @@ const isLocalDemo = computed(() => {
 });
 
 const demoAccounts = [
-  { role: 'Histopathology', email: 'pathologist@histo.ng', password: 'Pathologist#2026' },
-  { role: 'Clinical chemistry', email: 'chemistry@histo.ng', password: 'Chemistry#2026' },
-  { role: 'Haematology', email: 'haematology@histo.ng', password: 'Haematology#2026' },
-  { role: 'Microbiology', email: 'microbiology@histo.ng', password: 'Microbiology#2026' },
-  { role: 'Technologist', email: 'technologist@histo.ng', password: 'Technologist#2026' },
-  { role: 'Reception', email: 'reception@histo.ng', password: 'Reception#2026' },
-  { role: 'Lab admin', email: 'admin@histo.ng', password: 'LabAdmin#2026' },
-  { role: 'Super admin', email: 'superadmin@histo.ng', password: 'SuperAdmin#2026' },
+  { role: 'Histopathology', email: 'pathologist@lagoslab.ng', password: 'Pathologist#2026' },
+  { role: 'Clinical chemistry', email: 'chemistry@lagoslab.ng', password: 'Chemistry#2026' },
+  { role: 'Haematology', email: 'haematology@lagoslab.ng', password: 'Haematology#2026' },
+  { role: 'Microbiology', email: 'microbiology@lagoslab.ng', password: 'Microbiology#2026' },
+  { role: 'Technologist', email: 'technologist@lagoslab.ng', password: 'Technologist#2026' },
+  { role: 'Reception', email: 'reception@lagoslab.ng', password: 'Reception#2026' },
+  { role: 'Lab admin', email: 'admin@lagoslab.ng', password: 'LabAdmin#2026' },
+  { role: 'Super admin', email: 'superadmin@lagoslab.ng', password: 'SuperAdmin#2026' },
 ];
 
 onMounted(() => {
@@ -56,7 +56,7 @@ function clearErrors(): void {
 function useDemo(account: (typeof demoAccounts)[number]): void {
   form.email = account.email;
   form.password = account.password;
-  form.labCode = 'HISTO';
+  form.labCode = 'LAGOS';
   clearErrors();
 }
 
@@ -124,7 +124,7 @@ async function submit(): Promise<void> {
           v-model="form.labCode"
           class="input font-mono uppercase tracking-widest"
           autocomplete="organization"
-          placeholder="HISTO"
+          placeholder="LAGOS"
           @input="errors.labCode = ''"
         />
       </FormField>

@@ -987,28 +987,28 @@ const departmentDemoAccounts = [
   {
     discipline: 'Histopathology',
     subtitle: 'Biopsy custody, synoptic reporting and slide sign-out',
-    email: 'pathologist@histo.ng',
+    email: 'pathologist@lagoslab.ng',
     password: 'Pathologist#2026',
     icon: 'microscope',
   },
   {
     discipline: 'Clinical Chemistry',
     subtitle: 'Analytes, reference ranges, autoverification and critical alerts',
-    email: 'chemistry@histo.ng',
+    email: 'chemistry@lagoslab.ng',
     password: 'Chemistry#2026',
     icon: 'beaker',
   },
   {
     discipline: 'Haematology',
     subtitle: 'FBC, coagulation, morphology and Westgard QC',
-    email: 'haematology@histo.ng',
+    email: 'haematology@lagoslab.ng',
     password: 'Haematology#2026',
     icon: 'flask',
   },
   {
     discipline: 'Medical Microbiology',
     subtitle: 'Culture lifecycle, organism ID and AST breakpoints',
-    email: 'microbiology@histo.ng',
+    email: 'microbiology@lagoslab.ng',
     password: 'Microbiology#2026',
     icon: 'shield',
   },
@@ -1029,7 +1029,7 @@ const demoPersonas = [
   {
     role: 'Consultant Histopathologist',
     name: 'Dr. Adeleke (Anatomical Pathology)',
-    email: 'pathologist@histo.ng',
+    email: 'pathologist@lagoslab.ng',
     password: 'Pathologist#2026',
     tasks:
       'Review prioritised histology worklist, fill CAP synoptic cancer forms, sign and lock reports.',
@@ -1038,7 +1038,7 @@ const demoPersonas = [
   {
     role: 'Clinical Chemistry Scientist',
     name: 'Dr. Kunle Adeyemi (Chemical Pathology)',
-    email: 'chemistry@histo.ng',
+    email: 'chemistry@lagoslab.ng',
     password: 'Chemistry#2026',
     tasks:
       'Enter chemistry results, review reference ranges and critical limits, trigger autoverification rules.',
@@ -1047,7 +1047,7 @@ const demoPersonas = [
   {
     role: 'Haematology Scientist',
     name: 'Dr. Ngozi Eze (Haematology)',
-    email: 'haematology@histo.ng',
+    email: 'haematology@lagoslab.ng',
     password: 'Haematology#2026',
     tasks: 'Enter FBC and coagulation results, review morphology and Westgard QC.',
     icon: 'flask',
@@ -1055,7 +1055,7 @@ const demoPersonas = [
   {
     role: 'Microbiology Scientist',
     name: 'Dr. Ada Nwosu (Medical Microbiology)',
-    email: 'microbiology@histo.ng',
+    email: 'microbiology@lagoslab.ng',
     password: 'Microbiology#2026',
     tasks:
       'Culture bench, organism identification, CLSI/EUCAST AST, resistance flags and antibiogram review.',
@@ -1064,7 +1064,7 @@ const demoPersonas = [
   {
     role: 'Histotechnologist',
     name: 'Ibrahim Bello (Bench Grossing & Microtomy)',
-    email: 'grosser@histo.ng',
+    email: 'grosser@lagoslab.ng',
     password: 'Grosser#2026',
     tasks: 'Hands-free grossing scan station, cassette block generation, microtomy cutting queue.',
     icon: 'block',
@@ -1082,7 +1082,7 @@ const demoPersonas = [
   {
     role: 'Laboratory Administrator',
     name: 'Chief Medical Lab Director',
-    email: 'admin@histo.ng',
+    email: 'admin@lagoslab.ng',
     password: 'LabAdmin#2026',
     tasks:
       'Departmental oversight: Westgard QC, billing, HMO claims CSV, QA peer review, and user permissions.',
@@ -3271,7 +3271,7 @@ const faqs = [
     <AppModal
       :open="isPersonaDrawerOpen"
       title="Live Laboratory Sandbox Roles"
-      description="Experience the LIMS from the perspective of each departmental stakeholder. All accounts are pre-seeded in lab HISTO."
+      description="Experience the LIMS from the perspective of each departmental stakeholder. All accounts are pre-seeded in lab LAGOS."
       size="lg"
       @close="isPersonaDrawerOpen = false"
     >
@@ -3313,7 +3313,7 @@ const faqs = [
             </div>
             <div>
               <span class="text-muted/70">Lab Code: </span>
-              <span class="text-ink font-semibold">HISTO</span>
+              <span class="text-ink font-semibold">LAGOS</span>
             </div>
           </div>
         </div>
