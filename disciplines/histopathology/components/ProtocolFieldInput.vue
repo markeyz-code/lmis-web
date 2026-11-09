@@ -28,6 +28,12 @@ const selectOptions = computed(() => [
   ...(props.field.options ?? []),
 ]);
 
+function appendDictation(text: string): void {
+  if (props.disabled) return;
+  const current = stringValue.value.trim();
+  emit('update:modelValue', current ? `${current} ${text}` : text);
+}
+
 function updateString(event: Event): void {
   emit('update:modelValue', (event.target as HTMLInputElement | HTMLTextAreaElement).value);
 }
@@ -125,6 +131,13 @@ function choose(value: boolean): void {
     </template>
 
     <template v-else-if="field.type === 'textarea'">
+      <VoiceDictation
+        class="mb-2"
+        label="Dictate this field"
+        hint="Speak your pathology description; it is appended to the field."
+        :disabled="disabled"
+        @append="appendDictation"
+      />
       <textarea
         :id="id"
         class="textarea min-h-[92px] resize-y"
@@ -174,6 +187,13 @@ function choose(value: boolean): void {
     </template>
 
     <template v-else>
+      <VoiceDictation
+        class="mb-2"
+        label="Dictate this field"
+        hint="Speak the value; it is appended to the field."
+        :disabled="disabled"
+        @append="appendDictation"
+      />
       <input
         :id="id"
         type="text"

@@ -47,6 +47,8 @@ export type IconName =
   | 'keyboard'
   | 'trash'
   | 'send'
+  | 'mic'
+  | 'mic-off'
   | 'clipboard'
   | 'shield'
   | 'stethoscope'
@@ -167,6 +169,8 @@ export const iconPaths: Record<IconName, readonly string[]> = {
   'volume-off': ['M11 5 6 9H2v6h4l5 4z', 'M22 9l-6 6', 'M16 9l6 6'],
   keyboard: ['M3 6h18v12H3z', 'M7 10h.01', 'M11 10h.01', 'M15 10h.01', 'M19 10h.01', 'M7 14h10'],
   trash: ['M3 6h18', 'M8 6V3h8v3', 'M19 6l-1 15H6L5 6', 'M10 11v6', 'M14 11v6'],
+  mic: ['M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z', 'M19 11a7 7 0 0 1-14 0', 'M12 18v3', 'M8 21h8'],
+  'mic-off': ['M3 3l18 18', 'M9 9v3a3 3 0 0 0 5.1 2.1', 'M15 9.3V5a3 3 0 0 0-5.7-1.3', 'M19 11a7 7 0 0 1-.8 3.3', 'M5 11a7 7 0 0 0 12 4.9', 'M12 18v3', 'M8 21h8'],
   send: ['M22 2 11 13', 'M22 2 15 22l-4-9-9-4z'],
   clipboard: ['M9 2h6v4H9z', 'M8 4H4v18h16V4h-4', 'M8 11h8', 'M8 15h5'],
   shield: ['M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z', 'M9 12l2 2 4-4'],

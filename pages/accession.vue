@@ -110,6 +110,16 @@ const priorityIcon: Record<Priority, 'clock' | 'alert' | 'microscope'> = {
   FROZEN: 'microscope',
 };
 
+function appendDictation(field: 'clinicalHistory' | 'clinicalDiagnosis', text: string): void {
+  const current = form[field].trim();
+  form[field] = current ? `${current} ${text}` : text;
+}
+
+function appendSpecimenDescription(index: number, text: string): void {
+  const current = form.specimens[index]?.description?.trim() ?? '';
+  if (form.specimens[index]) form.specimens[index].description = current ? `${current} ${text}` : text;
+}
+
 function addSpecimen(): void {
   form.specimens.push({
     specimenType: 'Core biopsy',
@@ -601,6 +611,12 @@ onMounted(async () => {
               required
               :error="errorFor('clinicalHistory')"
             >
+              <VoiceDictation
+                class="mb-2"
+                label="Dictate clinical history"
+                hint="Speak the presenting complaint, duration and relevant findings."
+                @append="(text) => appendDictation('clinicalHistory', text)"
+              />
               <textarea
                 id="clinical-history"
                 v-model="form.clinicalHistory"
@@ -616,6 +632,12 @@ onMounted(async () => {
               optional
               :error="errorFor('clinicalDiagnosis')"
             >
+              <VoiceDictation
+                class="mb-2"
+                label="Dictate diagnosis"
+                hint="Speak the working diagnosis or clinical impression."
+                @append="(text) => appendDictation('clinicalDiagnosis', text)"
+              />
               <input
                 id="clinical-diagnosis"
                 v-model="form.clinicalDiagnosis"
@@ -752,6 +774,12 @@ onMounted(async () => {
                   optional
                   :error="errorFor(`specimens.${index}.description`)"
                 >
+                  <VoiceDictation
+                    class="mb-2"
+                    label="Dictate description"
+                    hint="Container, fixative, number of cores or orientation."
+                    @append="(text) => appendSpecimenDescription(index, text)"
+                  />
                   <input
                     :id="`specimen-description-${index}`"
                     v-model="specimen.description"
