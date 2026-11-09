@@ -39,7 +39,7 @@ export function useSpeechDictation(options: { onFinal?: (text: string) => void; 
     const Constructor = getConstructor();
     if (!Constructor) return null;
     const instance = new Constructor();
-    instance.lang = options.lang ?? 'en-NG';
+    instance.lang = options.lang ?? 'en-US';
     instance.continuous = true;
     instance.interimResults = true;
     instance.maxAlternatives = 1;

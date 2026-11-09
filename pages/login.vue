@@ -118,7 +118,7 @@ async function submit(): Promise<void> {
     </div>
 
     <form class="space-y-4" novalidate @submit.prevent="submit">
-      <FormField label="Laboratory code" for-id="lab-code" required :error="errors.labCode">
+      <FormField label="Hospital or lab code" for-id="lab-code" required hint="The short code for your hospital or laboratory. Example: LAGOS." :error="errors.labCode">
         <input
           id="lab-code"
           v-model="form.labCode"
@@ -129,7 +129,7 @@ async function submit(): Promise<void> {
         />
       </FormField>
 
-      <FormField label="Email address" for-id="email" required :error="errors.email">
+      <FormField label="Work email address" for-id="email" required hint="Use the email your laboratory administrator issued to you." :error="errors.email">
         <input
           id="email"
           v-model="form.email"

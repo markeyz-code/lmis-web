@@ -7,6 +7,7 @@ const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 const mobileOpen = ref(false);
+const logoutOpen = ref(false);
 const quickSearch = ref('');
 const searchInput = ref<HTMLInputElement | null>(null);
 
@@ -35,33 +36,33 @@ const sections: NavSection[] = [
         capability: 'dashboard',
         exact: true,
       },
-      { to: '/accession', label: 'Accession', icon: 'plus', capability: 'accession' },
-      { to: '/cases', label: 'Cases', icon: 'cases', capability: 'cases' },
+      { to: '/accession', label: 'Register sample', icon: 'plus', capability: 'accession' },
+      { to: '/cases', label: 'Patient cases', icon: 'cases', capability: 'cases' },
       {
         to: '/scan',
-        label: 'Scan station',
+        label: 'Scan samples',
         icon: 'scan',
         capability: 'scan',
         discipline: 'HISTOPATHOLOGY',
       },
       {
         to: '/worklist',
-        label: 'Worklist',
+        label: 'My worklist',
         icon: 'worklist',
         capability: 'worklist',
         discipline: 'HISTOPATHOLOGY',
       },
-      { to: '/results', label: 'Results', icon: 'beaker', capability: 'results' },
-      { to: '/preanalytics', label: 'Pre-analytics', icon: 'scan', capability: 'collection' },
+      { to: '/results', label: 'Enter results', icon: 'beaker', capability: 'results' },
+      { to: '/preanalytics', label: 'Sample collection', icon: 'scan', capability: 'collection' },
       { to: '/qc', label: 'Quality control', icon: 'shield', capability: 'qc' },
       { to: '/microbiology', label: 'Microbiology', icon: 'beaker', capability: 'microbiology' },
       { to: '/quality', label: 'Quality management', icon: 'shield', capability: 'quality' },
-      { to: '/qa', label: 'QA review', icon: 'shield', capability: 'qa' },
+      { to: '/qa', label: 'Quality review', icon: 'shield', capability: 'qa' },
     ],
   },
   {
     label: 'Locate',
-    items: [{ to: '/locator', label: 'Specimen locator', icon: 'search', capability: 'locator' }],
+    items: [{ to: '/locator', label: 'Find a sample', icon: 'search', capability: 'locator' }],
   },
 ];
 
@@ -180,8 +181,8 @@ onBeforeUnmount(() => {
         <div class="mt-1 flex items-center gap-1">
           <button
             type="button"
-            class="flex flex-1 items-center gap-2 border border-rail-line px-2 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-rail-muted transition-colors hover:border-rail-ink/40 hover:text-rail-ink"
-            @click="signOut"
+            class="flex flex-1 items-center gap-2 rounded-lg border border-rail-line px-2.5 py-2 text-xs font-medium text-rail-muted transition-colors hover:border-rail-ink/40 hover:text-rail-ink"
+            @click="logoutOpen = true"
           >
             <AppIcon name="logout" :size="12" />
             Sign out
@@ -235,7 +236,7 @@ onBeforeUnmount(() => {
                 v-model="quickSearch"
                 type="search"
                 class="input input-sm w-full pl-8 pr-10 font-mono sm:pr-12 text-[11px] uppercase placeholder:normal-case placeholder:tracking-normal"
-                placeholder="Search barcode…"
+                placeholder="Find a sample, block or slide…"
                 autocomplete="off"
                 spellcheck="false"
               />
@@ -254,7 +255,7 @@ onBeforeUnmount(() => {
               class="btn btn-primary btn-sm hidden sm:inline-flex"
             >
               <AppIcon name="plus" :size="12" />
-              New case
+              Register sample
             </NuxtLink>
           </div>
         </div>
@@ -268,10 +269,10 @@ onBeforeUnmount(() => {
         class="mx-auto flex w-full max-w-shell flex-col gap-1 border-t border-line px-4 py-4 font-mono text-[9px] uppercase tracking-[0.14em] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8"
       >
         <div class="flex items-center gap-3">
-          <span>Laboratory LIMS · Phase 6</span>
+          <span>Laboratory operations</span>
           <span>·</span>
           <NuxtLink to="/landing" class="hover:text-accent transition-colors">
-            Hospital Overview &amp; Landing
+            About this system
           </NuxtLink>
         </div>
         <span>{{ auth.lab?.name }} · {{ auth.lab?.code }}</span>
@@ -339,8 +340,8 @@ onBeforeUnmount(() => {
               <div class="flex gap-1">
                 <button
                   type="button"
-                  class="btn btn-ghost flex-1 justify-start border border-rail-line text-rail-muted hover:text-rail-ink"
-                  @click="signOut"
+                  class="btn btn-ghost flex-1 justify-start border border-rail-line text-xs text-rail-muted hover:text-rail-ink"
+                  @click="logoutOpen = true"
                 >
                   <AppIcon name="logout" :size="12" /> Sign out
                 </button>
@@ -352,4 +353,21 @@ onBeforeUnmount(() => {
       </Transition>
     </Teleport>
   </div>
+
+    <AppModal
+      v-model="logoutOpen"
+      title="Sign out of the laboratory?"
+      description="Your current session will end. Any unsaved changes in an open form will be lost."
+      size="sm"
+    >
+      <div class="rounded-xl border border-line bg-raised p-4">
+        <p class="text-sm font-medium text-ink">Before you leave</p>
+        <p class="mt-1 text-sm leading-relaxed text-muted">Save any draft report, result or accession you are working on. You can sign back in with your laboratory code and email.</p>
+      </div>
+      <template #footer>
+        <button type="button" class="btn btn-secondary" @click="logoutOpen = false">Stay signed in</button>
+        <button type="button" class="btn btn-danger" @click="signOut">Sign out</button>
+      </template>
+    </AppModal>
+
 </template>
