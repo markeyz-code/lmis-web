@@ -320,6 +320,7 @@ export const ROLE_CAPABILITIES: Record<Role, readonly Capability[]> = {
     'dashboard',
     'cases',
     'scan',
+    'grossing',
     'pathologist_desk',
     'reports',
     'worklist',

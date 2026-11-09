@@ -22,6 +22,7 @@ const signOutOpen = ref(false);
 const amendOpen = ref(false);
 const amendmentMode = ref(false);
 const signatureConfirmed = ref(false);
+const signOutPassword = ref('');
 const amendReason = ref('');
 const starting = ref(false);
 const releaseOpen = ref(false);
@@ -148,10 +149,15 @@ async function confirmSignOut(): Promise<void> {
     toast.error('Confirm the signature', 'Tick the confirmation before signing out.');
     return;
   }
-  const ok = await form.signOut();
+  if (!signOutPassword.value) {
+    toast.error('Enter your password', 'Your password confirms that this is your signature.');
+    return;
+  }
+  const ok = await form.signOut(signOutPassword.value);
   if (ok) {
     signOutOpen.value = false;
     signatureConfirmed.value = false;
+    signOutPassword.value = '';
     await casesApi.get(caseId).then((detail) => {
       caseDetail.value = detail;
     });
@@ -738,6 +744,16 @@ onBeforeRouteLeave(() => {
           }}
           before signing.
         </div>
+        <FormField label="Confirm your password" for-id="signout-password" required hint="This step protects against someone signing a report from an unattended session.">
+          <input
+            id="signout-password"
+            v-model="signOutPassword"
+            type="password"
+            class="input"
+            autocomplete="current-password"
+            placeholder="Enter your password to confirm identity"
+          />
+        </FormField>
         <label class="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed">
           <input
             v-model="signatureConfirmed"
@@ -765,7 +781,7 @@ onBeforeRouteLeave(() => {
         <button
           type="button"
           class="btn btn-primary"
-          :disabled="form.saving.value || missingCount > 0 || !signatureConfirmed"
+          :disabled="form.saving.value || missingCount > 0 || !signatureConfirmed || !signOutPassword"
           @click="confirmSignOut"
         >
           <AppIcon v-if="form.saving.value" name="refresh" :size="13" class="animate-spin" />

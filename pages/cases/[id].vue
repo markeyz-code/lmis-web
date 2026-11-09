@@ -55,6 +55,8 @@ const isClosed = computed(
   () => detail.value?.status === 'REPORTED' || detail.value?.status === 'AMENDED',
 );
 
+const grossChecklistComplete = computed(() => Object.values(grossChecklist).every(Boolean));
+
 const pdfOpen = ref(false);
 
 const grossModal = ref(false);
@@ -62,6 +64,7 @@ const grossSpecimen = ref<Specimen | null>(null);
 const grossDescription = ref('');
 const grossBlockCount = ref(2);
 const grossSaving = ref(false);
+const grossChecklist = reactive({ identity: false, container: false, fixation: false, cassettes: false, dictated: false });
 
 const cutModal = ref(false);
 const cutBlock = ref<Block | null>(null);
@@ -122,10 +125,20 @@ function blocksForSpecimen(specimen: Specimen): Block[] {
   return (detail.value?.blocks ?? []).filter((block) => block.specimenId === specimen.id);
 }
 
+function appendGrossDictation(text: string): void {
+  const current = grossDescription.value.trim();
+  grossDescription.value = current ? `${current} ${text}` : text;
+}
+
 function openGross(specimen: Specimen): void {
   grossSpecimen.value = specimen;
   grossDescription.value = specimen.description ?? '';
   grossBlockCount.value = 2;
+  grossChecklist.identity = false;
+  grossChecklist.container = false;
+  grossChecklist.fixation = false;
+  grossChecklist.cassettes = false;
+  grossChecklist.dictated = false;
   grossModal.value = true;
 }
 
@@ -885,6 +898,19 @@ onMounted(async () => {
       :persistent="grossSaving"
     >
       <div class="space-y-4">
+        <div class="rounded-xl border border-line bg-canvas p-4">
+          <div class="flex items-center justify-between gap-2">
+            <p class="label-caps">Cut-up SOP checklist</p>
+            <span class="font-mono text-[10px] text-muted">{{ Object.values(grossChecklist).filter(Boolean).length }}/5 complete</span>
+          </div>
+          <div class="mt-3 grid gap-2 text-xs">
+            <label class="flex items-start gap-2"><input v-model="grossChecklist.identity" type="checkbox" class="mt-0.5 h-4 w-4 accent-[rgb(var(--accent))]" /><span>Patient identity and specimen label confirmed against the request.</span></label>
+            <label class="flex items-start gap-2"><input v-model="grossChecklist.container" type="checkbox" class="mt-0.5 h-4 w-4 accent-[rgb(var(--accent))]" /><span>Container opened; specimen count and fixative checked.</span></label>
+            <label class="flex items-start gap-2"><input v-model="grossChecklist.fixation" type="checkbox" class="mt-0.5 h-4 w-4 accent-[rgb(var(--accent))]" /><span>Specimen measured, inked and sectioned using the approved procedure.</span></label>
+            <label class="flex items-start gap-2"><input v-model="grossChecklist.cassettes" type="checkbox" class="mt-0.5 h-4 w-4 accent-[rgb(var(--accent))]" /><span>Cassettes labelled, scanned and placed in the processing batch.</span></label>
+            <label class="flex items-start gap-2"><input v-model="grossChecklist.dictated" type="checkbox" class="mt-0.5 h-4 w-4 accent-[rgb(var(--accent))]" /><span>Gross description dictated or reviewed by the pathologist.</span></label>
+          </div>
+        </div>
         <FormField
           label="Gross description"
           for-id="gross-description"
@@ -922,7 +948,7 @@ onMounted(async () => {
         >
           Cancel
         </button>
-        <button type="button" class="btn btn-primary" :disabled="grossSaving" @click="submitGross">
+        <button type="button" class="btn btn-primary" :disabled="grossSaving || !grossChecklistComplete" @click="submitGross">
           <AppIcon v-if="grossSaving" name="refresh" :size="13" class="animate-spin" />
           <AppIcon v-else name="block" :size="13" />
           Create {{ grossBlockCount }} block{{ grossBlockCount === 1 ? '' : 's' }}
