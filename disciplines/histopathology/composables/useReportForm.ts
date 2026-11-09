@@ -170,7 +170,7 @@ export function useReportForm(caseId: string, options: UseReportFormOptions = {}
     }
   }
 
-  async function signOut(): Promise<boolean> {
+  async function signOut(password: string): Promise<boolean> {
     if (!report.value) return false;
     if (dirty.value) {
       const saved = await save();
@@ -185,7 +185,7 @@ export function useReportForm(caseId: string, options: UseReportFormOptions = {}
     }
     saving.value = true;
     try {
-      report.value = await api.post<ReportDetail>(`/reports/${report.value.id}/sign-out`);
+      report.value = await api.post<ReportDetail>(`/reports/${report.value.id}/sign-out`, { password });
       applyData(report.value.data);
       applyCoding(report.value.coding);
       toast.success(
