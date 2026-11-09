@@ -63,7 +63,7 @@ async function submit(): Promise<void> {
       contactName: form.contactName.trim(),
       email: form.email.trim(),
       phone: form.phone.trim() || null,
-      clinicalRole: form.role,
+      role: form.role,
       departments: departments.map((department) => department.name),
       monthlyVolume: null,
       message: form.message.trim() || null,
