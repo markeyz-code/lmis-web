@@ -917,6 +917,12 @@ onMounted(async () => {
           required
           hint="Describe size, appearance, sampling and orientation."
         >
+          <VoiceDictation
+            class="mb-2"
+            label="Dictate gross description"
+            hint="Speak the specimen size, appearance, sampling, inking and cassette orientation."
+            @append="appendGrossDictation"
+          />
           <textarea
             id="gross-description"
             v-model="grossDescription"
