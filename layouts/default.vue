@@ -187,7 +187,7 @@ onBeforeUnmount(() => {
             <AppIcon name="logout" :size="12" />
             Sign out
           </button>
-          <ThemeToggle variant="rail" />
+          
         </div>
       </div>
     </aside>
@@ -345,7 +345,7 @@ onBeforeUnmount(() => {
                 >
                   <AppIcon name="logout" :size="12" /> Sign out
                 </button>
-                <ThemeToggle variant="rail" />
+                
               </div>
             </div>
           </aside>

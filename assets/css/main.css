@@ -37,7 +37,7 @@
   color-scheme: light;
   --canvas: 255 255 255;
   --surface: 255 255 255;
-  --raised: 249 250 251;
+  --raised: 255 255 255;
   --ink: 11 27 23;
   --muted: 102 112 133;
   --line: 234 236 240;
@@ -48,31 +48,31 @@
   --success: 18 183 106;
   --danger: 217 45 32;
   --warning: 181 71 8;
-  --rail: 14 78 63;
-  --rail-ink: 243 251 247;
-  --rail-muted: 149 203 180;
-  --rail-line: 30 102 82;
+  --rail: 255 255 255;
+  --rail-ink: 11 27 23;
+  --rail-muted: 102 112 133;
+  --rail-line: 234 236 240;
 }
 
 .dark {
-  color-scheme: dark;
-  --canvas: 9 24 19;
-  --surface: 14 28 22;
-  --raised: 20 37 29;
-  --ink: 240 245 242;
-  --muted: 152 162 179;
-  --line: 42 56 48;
-  --line-strong: 72 92 80;
-  --accent: 4 168 96;
-  --accent-soft: 20 61 45;
+  color-scheme: light;
+  --canvas: 255 255 255;
+  --surface: 255 255 255;
+  --raised: 255 255 255;
+  --ink: 11 27 23;
+  --muted: 102 112 133;
+  --line: 234 236 240;
+  --line-strong: 208 213 221;
+  --accent: 4 127 72;
+  --accent-soft: 232 247 240;
   --accent-ink: 255 255 255;
   --success: 18 183 106;
-  --danger: 255 128 115;
-  --warning: 240 179 90;
-  --rail: 6 28 21;
-  --rail-ink: 243 251 247;
-  --rail-muted: 149 203 180;
-  --rail-line: 30 72 57;
+  --danger: 217 45 32;
+  --warning: 181 71 8;
+  --rail: 255 255 255;
+  --rail-ink: 11 27 23;
+  --rail-muted: 102 112 133;
+  --rail-line: 234 236 240;
 }
 
 @layer base {
@@ -266,11 +266,11 @@
   }
 
   .nav-item {
-    @apply relative flex items-center gap-3 border-l-2 border-transparent px-4 py-3 font-sans text-[13px] font-medium text-rail-muted transition-colors hover:border-rail-ink/20 hover:bg-white/[0.06] hover:text-rail-ink;
+    @apply relative flex items-center gap-3 border-l-2 border-transparent px-4 py-3 font-sans text-[13px] font-medium text-muted transition-colors hover:bg-accent-soft hover:text-ink;
   }
 
   .nav-item-active {
-    @apply border-accent bg-white/[0.06] text-rail-ink;
+    @apply border-accent bg-accent-soft font-semibold text-accent;
   }
 
   .overlay {

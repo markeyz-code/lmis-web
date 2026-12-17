@@ -51,7 +51,7 @@ async function signOut(): Promise<void> {
           >
             Secure payment
           </span>
-          <ThemeToggle variant="rail" />
+          
         </nav>
       </div>
     </header>

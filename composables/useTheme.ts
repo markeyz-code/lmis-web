@@ -1,25 +1,30 @@
 export function useTheme() {
   const isDark = useState<boolean>('lims:dark', () => false);
 
-  function apply(dark: boolean): void {
+  function apply(): void {
     if (!import.meta.client) return;
-    document.documentElement.classList.toggle('dark', dark);
-    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    document.documentElement.classList.remove('dark');
+    document.documentElement.style.colorScheme = 'light';
     try {
-      localStorage.setItem('lims-theme', dark ? 'dark' : 'light');
+      localStorage.removeItem('lims-theme');
     } catch {
-      // Storage can be unavailable in private mode; the class still applies.
+      // Storage can be unavailable in private mode.
     }
   }
 
-  function setDark(dark: boolean): void {
-    isDark.value = dark;
-    apply(dark);
+  function setDark(_dark: boolean): void {
+    isDark.value = false;
+    apply();
   }
 
   function toggle(): void {
-    setDark(!isDark.value);
+    setDark(false);
   }
+
+  onMounted(() => {
+    isDark.value = false;
+    apply();
+  });
 
   return { isDark, toggle, setDark };
 }

@@ -29,7 +29,7 @@ function goHome(): void {
   <div class="flex min-h-screen flex-col bg-canvas">
     <header class="flex items-center justify-between border-b border-line px-5 py-4 sm:px-8">
       <AppWordmark />
-      <ThemeToggle />
+      
     </header>
     <main class="flex flex-1 items-center justify-center px-5 py-12">
       <div class="w-full max-w-xl">

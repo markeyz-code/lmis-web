@@ -1,6 +1,6 @@
 <template>
-  <div class="min-h-screen bg-canvas">
-    <div class="grid min-h-screen lg:grid-cols-[minmax(380px,43%)_1fr]">
+  <div class="h-[100dvh] overflow-hidden bg-white">
+    <div class="grid h-[100dvh] min-h-0 lg:grid-cols-[minmax(380px,43%)_1fr]">
       <aside
         class="relative hidden flex-col justify-between overflow-hidden border-r border-rail-line bg-rail px-10 py-9 text-rail-ink lg:flex"
       >
@@ -56,7 +56,7 @@
         </div>
       </aside>
 
-      <main class="flex min-h-screen flex-col">
+      <main class="flex h-[100dvh] min-h-0 flex-col overflow-hidden">
         <header class="flex items-center justify-between gap-4 px-5 py-5 sm:px-8 lg:px-12">
           <div class="lg:hidden">
             <AppWordmark compact />
@@ -65,12 +65,12 @@
             Lagos first · built for low-bandwidth laboratories
           </p>
           <div class="flex items-center gap-2">
-            <ThemeToggle />
+            
           </div>
         </header>
 
         <div
-          class="flex flex-1 items-start justify-center px-5 pb-10 pt-4 sm:px-8 lg:items-center lg:px-12"
+          class="flex min-h-0 flex-1 items-start justify-center overflow-y-auto px-5 pb-10 pt-4 sm:px-8 lg:items-center lg:px-12"
         >
           <div class="w-full max-w-md">
             <slot />
