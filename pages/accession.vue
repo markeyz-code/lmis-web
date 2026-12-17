@@ -42,6 +42,7 @@ interface SpecimenRow {
   site: string;
   laterality: Laterality;
   description: string;
+  ward: string;
   collectedAt: string;
 }
 
@@ -72,6 +73,7 @@ const form = reactive({
       site: '',
       laterality: 'NOT_APPLICABLE' as Laterality,
       description: '',
+      ward: '',
       collectedAt: '',
     },
   ] as SpecimenRow[],
@@ -126,6 +128,7 @@ function addSpecimen(): void {
     site: '',
     laterality: 'NOT_APPLICABLE',
     description: '',
+    ward: '',
     collectedAt: '',
   });
 }
@@ -175,6 +178,7 @@ function buildPayload(): AccessionInput {
       site: specimen.site,
       laterality: specimen.laterality,
       description: specimen.description || undefined,
+      ward: specimen.ward || undefined,
       collectedAt: specimen.collectedAt ? new Date(specimen.collectedAt).toISOString() : undefined,
     })),
   };
@@ -237,6 +241,7 @@ function resetForm(): void {
       site: '',
       laterality: 'NOT_APPLICABLE',
       description: '',
+      ward: '',
       collectedAt: '',
     },
   ];
@@ -786,6 +791,11 @@ onMounted(async () => {
                     class="input"
                     placeholder="Container, fixative, number of cores or orientation"
                   />
+                </FormField>
+              </div>
+              <div class="sm:col-span-2 lg:col-span-4">
+                <FormField label="Ward or clinic" :for-id="`specimen-ward-${index}`" optional>
+                  <input :id="`specimen-ward-${index}`" v-model="specimen.ward" class="input" placeholder="e.g. Surgical Ward A" />
                 </FormField>
               </div>
             </div>

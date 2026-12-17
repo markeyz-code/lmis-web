@@ -38,6 +38,14 @@ const astAntibiotic = ref('');
 const astMethod = ref<'MIC' | 'DISK'>('MIC');
 const astValue = ref('');
 const selectedCultureId = ref('');
+const approveOpen = ref(false);
+const reportText = ref('');
+const acknowledgedFlags = ref<string[]>([]);
+const receiveOpen = ref(false);
+const receiveBarcode = ref('');
+const receiveWard = ref('');
+const receivePlate = ref('CLED + blood agar');
+const canApprove = computed(() => ['SUPER_ADMIN', 'LAB_ADMIN', 'PATHOLOGIST', 'SCIENTIST'].includes(auth.role ?? ''));
 
 const canCreate = computed(() =>
   ['SUPER_ADMIN', 'LAB_ADMIN', 'SCIENTIST', 'TECHNOLOGIST'].includes(auth.role ?? ''),
@@ -69,9 +77,9 @@ const statusOptions = computed(() => {
     RECEIVED: ['PLATED', 'REJECTED'],
     PLATED: ['INCUBATING', 'REJECTED'],
     INCUBATING: ['READ', 'REJECTED'],
-    READ: ['ID_DONE', 'REPORTED', 'REJECTED'],
-    ID_DONE: ['AST_DONE', 'REPORTED'],
-    AST_DONE: ['REPORTED'],
+    READ: ['ID_DONE', 'REJECTED'],
+    ID_DONE: ['AST_DONE'],
+    AST_DONE: [],
     REPORTED: ['READ'],
     REJECTED: [],
   };
@@ -195,6 +203,54 @@ async function addAst(): Promise<void> {
   }
 }
 
+function openApprove(): void {
+  if (!selected.value) return;
+  reportText.value = selected.value.reportText ?? '';
+  acknowledgedFlags.value = [];
+  approveOpen.value = true;
+}
+
+async function approveReport(): Promise<void> {
+  if (!selected.value) return;
+  saving.value = true;
+  try {
+    await api.post(`/micro/cultures/${selected.value.id}/approve`, {
+      reportText: reportText.value,
+      acknowledgeFlags: acknowledgedFlags.value,
+    });
+    approveOpen.value = false;
+    toast.success('Report approved', 'The report is ready for the referring clinician.');
+    await openCulture(selected.value);
+    await load();
+  } catch (caught) {
+    toast.error('Approval blocked', apiErrorMessage(caught));
+  } finally {
+    saving.value = false;
+  }
+}
+
+async function receiveSpecimen(): Promise<void> {
+  if (!receiveBarcode.value.trim()) return;
+  saving.value = true;
+  try {
+    const culture = await api.post<Culture>('/micro/specimens/receive', {
+      barcode: receiveBarcode.value.trim(),
+      ward: receiveWard.value || undefined,
+      plateType: receivePlate.value || undefined,
+    });
+    receiveOpen.value = false;
+    receiveBarcode.value = '';
+    receiveWard.value = '';
+    toast.success('Specimen received', 'Culture bench record created from the scanned barcode.');
+    await load();
+    await openCulture(culture);
+  } catch (caught) {
+    toast.error('Specimen not received', apiErrorMessage(caught));
+  } finally {
+    saving.value = false;
+  }
+}
+
 async function downloadWhonet(): Promise<void> {
   try {
     await documents.download('/micro/whonet', 'whonet-export.csv');
@@ -224,6 +280,7 @@ onMounted(load);
         <button type="button" class="btn btn-secondary" @click="downloadWhonet">
           <AppIcon name="download" :size="13" /> WHONET
         </button>
+        <button v-if="canCreate" type="button" class="btn btn-secondary" @click="receiveOpen = true"><AppIcon name="scan" :size="13" /> Receive specimen</button>
         <button v-if="canCreate" type="button" class="btn btn-primary" @click="createOpen = true">
           <AppIcon name="plus" :size="13" /> New culture
         </button>
@@ -286,6 +343,7 @@ onMounted(load);
               </p>
             </div>
             <div class="flex flex-wrap gap-2">
+              <button v-if="canApprove && selected.status === 'AST_DONE' && !selected.approvedAt" type="button" class="btn btn-primary btn-sm" :disabled="saving" @click="openApprove"><AppIcon name="check" :size="12" /> Approve report</button>
               <button
                 v-for="option in statusOptions"
                 :key="option.value"
@@ -314,6 +372,14 @@ onMounted(load);
                   selected.resistanceFlags.length ? selected.resistanceFlags.join(' · ') : 'None'
                 }}
               </p>
+            </div>
+            <div v-if="selected.ruleFlags?.length" class="sm:col-span-2">
+              <p class="label-caps">Rule flags requiring review</p>
+              <p class="mt-1 text-sm text-warning">{{ selected.ruleFlags.join(' · ') }}</p>
+            </div>
+            <div v-if="selected.reportText" class="sm:col-span-2">
+              <p class="label-caps">Approved report</p>
+              <p class="mt-1 whitespace-pre-line text-sm">{{ selected.reportText }}</p>
             </div>
             <div class="sm:col-span-2">
               <p class="label-caps">Notes</p>
@@ -440,6 +506,7 @@ onMounted(load);
               <th>I</th>
               <th>R</th>
               <th>%S</th>
+              <th>Coverage</th>
             </tr>
           </thead>
           <tbody>
@@ -451,9 +518,10 @@ onMounted(load);
               <td data-label="I" class="mono text-xs text-warning">{{ row.intermediate }}</td>
               <td data-label="R" class="mono text-xs text-danger">{{ row.resistant }}</td>
               <td data-label="%S" class="mono text-xs">{{ row.susceptibilityPercent }}%</td>
+              <td data-label="Coverage" class="text-xs text-muted">{{ row.ward ?? 'All wards' }} · {{ row.warning ?? '30+ isolates' }}</td>
             </tr>
             <tr v-if="antibiogram.length === 0">
-              <td colspan="7" class="py-5 text-center text-xs text-muted">No AST data.</td>
+              <td colspan="8" class="py-5 text-center text-xs text-muted">No AST data.</td>
             </tr>
           </tbody>
         </table>
@@ -487,6 +555,27 @@ onMounted(load);
           Create culture
         </button></template
       >
+    </AppModal>
+
+    <AppModal v-model="approveOpen" title="Approve microbiology report" description="Review the AST and rule flags. Approval sends the report to the ordering clinician." :persistent="saving">
+      <div class="space-y-3">
+        <VoiceDictation class="mb-2" label="Dictate interpretation" hint="Speak the report summary, then review the text." @append="(text) => (reportText = reportText.trim() ? reportText.trim() + ' ' + text : text)" />
+        <FormField label="Report interpretation" for-id="micro-report-text" required><textarea id="micro-report-text" v-model="reportText" class="textarea min-h-[140px]" /></FormField>
+        <div v-if="selected?.ruleFlags?.length" class="rounded-lg border border-warning/40 bg-warning/10 p-3">
+          <p class="label-caps">Acknowledge rule flags</p>
+          <label v-for="flag in selected.ruleFlags" :key="flag" class="mt-2 flex items-center gap-2 text-xs"><input v-model="acknowledgedFlags" type="checkbox" :value="flag" class="h-4 w-4 accent-[rgb(var(--accent))]" />{{ flag }}</label>
+        </div>
+      </div>
+      <template #footer><button type="button" class="btn btn-ghost" :disabled="saving" @click="approveOpen = false">Cancel</button><button type="button" class="btn btn-primary" :disabled="saving || reportText.trim().length < 10" @click="approveReport">{{ saving ? 'Approving…' : 'Approve and release' }}</button></template>
+    </AppModal>
+
+    <AppModal v-model="receiveOpen" title="Receive microbiology specimen" description="Scan the specimen barcode to create the culture bench record." :persistent="saving">
+      <div class="grid gap-3 sm:grid-cols-2">
+        <FormField label="Specimen barcode" for-id="micro-barcode" required><input id="micro-barcode" v-model="receiveBarcode" class="input font-mono uppercase" placeholder="SP-..." /></FormField>
+        <FormField label="Ward or clinic" for-id="micro-ward"><input id="micro-ward" v-model="receiveWard" class="input" /></FormField>
+        <FormField label="Plate/media" for-id="micro-plate"><input id="micro-plate" v-model="receivePlate" class="input" /></FormField>
+      </div>
+      <template #footer><button type="button" class="btn btn-ghost" :disabled="saving" @click="receiveOpen = false">Cancel</button><button type="button" class="btn btn-primary" :disabled="saving || !receiveBarcode.trim()" @click="receiveSpecimen">{{ saving ? 'Receiving…' : 'Receive specimen' }}</button></template>
     </AppModal>
   </div>
 </template>
