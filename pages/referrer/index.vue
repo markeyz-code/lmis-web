@@ -14,6 +14,8 @@ const cases = ref<PortalCaseSummary[]>([]);
 const page = ref(1);
 const total = ref(0);
 const totalPages = ref(1);
+interface PortalMicroReport { id: string; caseId: string; accessionNumber: string; specimenType: string; organismCode: string | null; reportText: string | null; reportVersion: number; approvedAt: string | null; approvedBy: string | null; }
+const microReports = ref<PortalMicroReport[]>([]);
 
 const labels: Record<string, string> = {
   RECEIVED: 'Received',
@@ -27,11 +29,12 @@ async function load(): Promise<void> {
   loading.value = true;
   error.value = null;
   try {
-    const result = await api.get<{ items: PortalCaseSummary[]; total: number; totalPages: number }>(
-      '/portal/cases',
-      { page: page.value, limit: 20 },
-    );
+    const [result, micro] = await Promise.all([
+      api.get<{ items: PortalCaseSummary[]; total: number; totalPages: number }>('/portal/cases', { page: page.value, limit: 20 }),
+      api.get<PortalMicroReport[]>('/portal/micro-reports').catch(() => []),
+    ]);
     cases.value = result.items;
+    microReports.value = micro;
     total.value = result.total;
     totalPages.value = result.totalPages;
   } catch (caught) {
@@ -142,6 +145,14 @@ onMounted(() => {
         </div>
       </NuxtLink>
     </div>
+
+    <section v-if="microReports.length" class="mt-6 border border-line bg-surface">
+      <div class="border-b border-line px-4 py-3"><p class="label-caps">Released microbiology reports</p><p class="mt-1 text-xs text-muted">Approved culture and susceptibility reports for your referred patients.</p></div>
+      <article v-for="report in microReports" :key="report.id" class="border-b border-line px-4 py-4 last:border-b-0">
+        <div class="flex flex-wrap items-start justify-between gap-2"><div><p class="mono text-xs text-accent">{{ report.accessionNumber }}</p><p class="mt-1 text-sm font-medium">{{ report.specimenType }} · {{ report.organismCode ?? 'Organism not recorded' }}</p></div><span class="badge badge-success">Approved {{ report.approvedAt ? date(report.approvedAt) : '' }}</span></div>
+        <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted">{{ report.reportText }}</p>
+      </article>
+    </section>
 
     <div v-if="totalPages > 1" class="mt-4 flex items-center justify-between">
       <button
