@@ -53,6 +53,7 @@ const sections: NavSection[] = [
         discipline: 'HISTOPATHOLOGY',
       },
       { to: '/results', label: 'Enter results', icon: 'beaker', capability: 'results' },
+      { to: '/chemistry', label: 'Clinical chemistry', icon: 'beaker', capability: 'results' },
       { to: '/preanalytics', label: 'Sample collection', icon: 'scan', capability: 'collection' },
       { to: '/qc', label: 'Quality control', icon: 'shield', capability: 'qc' },
       { to: '/microbiology', label: 'Microbiology', icon: 'beaker', capability: 'microbiology' },
