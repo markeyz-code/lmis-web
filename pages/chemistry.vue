@@ -3,6 +3,8 @@ definePageMeta({ title: 'Clinical chemistry', capabilities: ['results'] });
 useHead({ title: 'Clinical chemistry' });
 
 const api = useApi();
+const auth = useAuthStore();
+const toast = useToast();
 const { dateTime } = useFormat();
 const loading = ref(true);
 const error = ref<string | null>(null);
@@ -13,6 +15,25 @@ const lotChanges = ref<any[]>([]);
 const timed = ref<any[]>([]);
 const routes = ref<any[]>([]);
 const outages = ref<any[]>([]);
+const configOpen = ref(false);
+const configSaving = ref(false);
+const configForm = reactive({
+  testCode: '',
+  effectiveFrom: '',
+  analyteConfigs: JSON.stringify(
+    [
+      {
+        analyteKey: 'sodium',
+        linearityHigh: 160,
+        linearityLow: 100,
+        dilutionFactor: 2,
+        serumIndexLimits: { hemolysisGrade: 2, icterusGrade: 2, lipemiaGrade: 2, action: 'FLAG' },
+      },
+    ],
+    null,
+    2,
+  ),
+});
 
 async function load(): Promise<void> {
   loading.value = true;
@@ -42,6 +63,40 @@ async function load(): Promise<void> {
 }
 
 const activeOutages = computed(() => outages.value.filter((row) => row.status === 'OPEN'));
+
+function openConfig(): void {
+  configForm.testCode = '';
+  configForm.effectiveFrom = '';
+  configOpen.value = true;
+}
+
+async function saveConfig(): Promise<void> {
+  if (!configForm.testCode.trim()) {
+    toast.error('Test code required', 'Enter the LIMS test code.');
+    return;
+  }
+  let analyteConfigs: unknown;
+  try {
+    analyteConfigs = JSON.parse(configForm.analyteConfigs);
+  } catch {
+    toast.error('Invalid configuration', 'Analyte configuration must be valid JSON.');
+    return;
+  }
+  configSaving.value = true;
+  try {
+    await api.post(`/chemistry/test-configs/${encodeURIComponent(configForm.testCode.trim())}/versions`, {
+      analyteConfigs,
+      effectiveFrom: configForm.effectiveFrom || undefined,
+    });
+    toast.success('Chemistry configuration published', configForm.testCode.toUpperCase());
+    configOpen.value = false;
+    await load();
+  } catch (caught) {
+    toast.error('Could not publish configuration', apiErrorMessage(caught));
+  } finally {
+    configSaving.value = false;
+  }
+}
 onMounted(load);
 </script>
 
@@ -54,6 +109,9 @@ onMounted(load);
     >
       <template #actions>
         <NuxtLink to="/results" class="btn btn-secondary"><AppIcon name="beaker" :size="13" /> Enter results</NuxtLink>
+        <button v-if="auth.can('admin')" type="button" class="btn btn-secondary" @click="openConfig">
+          <AppIcon name="plus" :size="13" /> New configuration
+        </button>
         <button type="button" class="btn btn-primary" :disabled="loading" @click="load">
           <AppIcon name="refresh" :size="13" /> Refresh
         </button>
@@ -151,5 +209,34 @@ onMounted(load);
         </div>
       </section>
     </div>
+    <AppModal v-model="configOpen" title="Publish chemistry configuration" :persistent="configSaving">
+      <div class="space-y-4">
+        <div class="grid gap-3 sm:grid-cols-2">
+          <FormField label="LIMS test code" for-id="chem-config-code" required>
+            <input id="chem-config-code" v-model="configForm.testCode" class="input font-mono uppercase" placeholder="EUC" />
+          </FormField>
+          <FormField label="Effective from" for-id="chem-config-effective" optional>
+            <input id="chem-config-effective" v-model="configForm.effectiveFrom" type="datetime-local" class="input" />
+          </FormField>
+        </div>
+        <FormField
+          label="Analyte configuration JSON"
+          for-id="chem-config-json"
+          required
+          hint="Includes linearity, dilution, serum-index limits, delta checks and unit conversions. Publishing creates a new version."
+        >
+          <textarea id="chem-config-json" v-model="configForm.analyteConfigs" class="textarea min-h-[260px] font-mono text-xs" spellcheck="false" />
+        </FormField>
+        <p class="text-[11px] text-muted">
+          This publishes a new configuration version. Clinical thresholds must be reviewed and approved by the laboratory before use.
+        </p>
+      </div>
+      <template #footer>
+        <button type="button" class="btn btn-ghost" :disabled="configSaving" @click="configOpen = false">Cancel</button>
+        <button type="button" class="btn btn-primary" :disabled="configSaving || !configForm.testCode.trim()" @click="saveConfig">
+          {{ configSaving ? 'Publishing…' : 'Publish version' }}
+        </button>
+      </template>
+    </AppModal>
   </div>
 </template>
