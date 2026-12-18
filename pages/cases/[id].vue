@@ -919,8 +919,10 @@ onMounted(async () => {
         >
           <VoiceDictation
             class="mb-2"
-            label="Dictate gross description"
-            hint="Speak the specimen size, appearance, sampling, inking and cassette orientation."
+            prominent
+            auto-start
+            label="Tap to dictate the gross description"
+            hint="Speak the specimen size, appearance, sampling, inking and cassette orientation. The words go straight into the note below — no manual typing needed."
             @append="appendGrossDictation"
           />
           <textarea
