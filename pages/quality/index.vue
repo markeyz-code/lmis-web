@@ -445,6 +445,7 @@ onMounted(load);
         <FormField label="Title" for-id="nc-title" required
           ><input id="nc-title" v-model="ncForm.title" class="input" /></FormField
         ><FormField label="Description" for-id="nc-desc" required>
+          <VoiceDictation class="mb-2" label="Dictate non-conformance" hint="Speak what happened, where and what was affected." @append="(text) => (ncForm.description = ncForm.description.trim() ? ncForm.description.trim() + ' ' + text : text)" />
           <textarea id="nc-desc" v-model="ncForm.description" class="textarea min-h-[100px]" />
         </FormField>
         <div class="grid gap-3 sm:grid-cols-2">
@@ -474,6 +475,7 @@ onMounted(load);
       :persistent="saving"
       ><div class="space-y-3">
         <FormField label="Action" for-id="capa-action" required>
+          <VoiceDictation class="mb-2" label="Dictate corrective action" hint="Speak the corrective or preventive action and expected result." @append="(text) => (capaForm.action = capaForm.action.trim() ? capaForm.action.trim() + ' ' + text : text)" />
           <textarea id="capa-action" v-model="capaForm.action" class="textarea min-h-[90px]" />
         </FormField>
         <div class="grid gap-3 sm:grid-cols-2">

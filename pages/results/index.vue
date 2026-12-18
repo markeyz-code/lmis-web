@@ -489,6 +489,12 @@ watch(discipline, () => {
 
           <div class="border-t border-line p-5">
             <FormField label="Comment" for-id="result-comment">
+              <VoiceDictation
+                class="mb-2"
+                label="Dictate result comment"
+                hint="Speak the interpretation, analytical note or action taken."
+                @append="(text) => (comment = comment.trim() ? comment.trim() + ' ' + text : text)"
+              />
               <textarea
                 id="result-comment"
                 v-model="comment"
@@ -570,6 +576,12 @@ watch(discipline, () => {
           and audit trail.
         </p>
         <FormField label="Acknowledgement note" for-id="ack-note" required>
+          <VoiceDictation
+            class="mb-2"
+            label="Dictate acknowledgement note"
+            hint="Speak who was called, when and the action taken."
+            @append="(text) => (ackNote = ackNote.trim() ? ackNote.trim() + ' ' + text : text)"
+          />
           <textarea
             id="ack-note"
             v-model="ackNote"

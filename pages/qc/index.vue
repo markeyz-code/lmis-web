@@ -522,6 +522,7 @@ watch(
           <AppIcon name="plus" :size="11" /> Add point
         </button>
         <FormField label="Comment" for-id="qc-comment">
+          <VoiceDictation class="mb-2" label="Dictate QC comment" hint="Speak the run observation, corrective action or acceptance note." @append="(text) => (runComment = runComment.trim() ? runComment.trim() + ' ' + text : text)" />
           <textarea id="qc-comment" v-model="runComment" class="textarea min-h-[70px]" />
         </FormField>
       </div>

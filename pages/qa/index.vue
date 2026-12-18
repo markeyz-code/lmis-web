@@ -258,6 +258,7 @@ onMounted(load);
           </div>
         </div>
         <FormField label="Findings" for-id="qa-findings">
+          <VoiceDictation class="mb-2" label="Dictate review findings" hint="Speak the comparison, discrepancy and reviewer conclusion." @append="(text) => (findings = findings.trim() ? findings.trim() + ' ' + text : text)" />
           <textarea
             id="qa-findings"
             v-model="findings"

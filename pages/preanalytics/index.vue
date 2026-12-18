@@ -313,6 +313,7 @@ onMounted(load);
           </div>
         </div>
         <FormField label="Notes" for-id="consignment-notes">
+          <VoiceDictation class="mb-2" label="Dictate consignment note" hint="Speak the sample condition, count and handover detail." @append="(text) => (notes = notes.trim() ? notes.trim() + ' ' + text : text)" />
           <textarea id="consignment-notes" v-model="notes" class="textarea min-h-[60px]" />
         </FormField>
       </div>

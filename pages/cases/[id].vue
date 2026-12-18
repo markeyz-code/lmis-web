@@ -1090,6 +1090,7 @@ onMounted(async () => {
         required
         hint="This becomes part of the immutable custody record."
       >
+        <VoiceDictation class="mb-2" label="Dictate rejection reason" hint="Speak why the specimen cannot be accepted." @append="(text) => (rejectReason = rejectReason.trim() ? rejectReason.trim() + ' ' + text : text)" />
         <textarea
           id="reject-reason"
           v-model="rejectReason"
@@ -1133,6 +1134,7 @@ onMounted(async () => {
           </FormField>
         </div>
         <FormField label="Reason" for-id="stain-reason" required>
+          <VoiceDictation class="mb-2" label="Dictate stain request" hint="Speak why the extra stain or antibody is needed." @append="(text) => (stainReason = stainReason.trim() ? stainReason.trim() + ' ' + text : text)" />
           <textarea
             id="stain-reason"
             v-model="stainReason"
@@ -1163,6 +1165,7 @@ onMounted(async () => {
       :persistent="recutSaving"
     >
       <FormField label="Reason" for-id="recut-reason" required>
+        <VoiceDictation class="mb-2" label="Dictate recut reason" hint="Speak why a new section is required." @append="(text) => (recutReason = recutReason.trim() ? recutReason.trim() + ' ' + text : text)" />
         <textarea
           id="recut-reason"
           v-model="recutReason"
