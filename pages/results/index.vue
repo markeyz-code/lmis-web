@@ -50,6 +50,33 @@ const ackNote = ref('');
 const ackOpen = ref(false);
 const versions = ref<ResultVersion[]>([]);
 const executions = ref<RuleExecution[]>([]);
+interface CriticalCallback {
+  id: string;
+  analyteKey: string | null;
+  value: unknown;
+  unit: string | null;
+  calledAt: string;
+  contactedName: string;
+  contactedRole: string | null;
+  contactedPhone: string | null;
+  outcome: string;
+  confirmedByName: string | null;
+  confirmedAt: string | null;
+  note: string | null;
+}
+const callbacks = ref<CriticalCallback[]>([]);
+const callbackOpen = ref(false);
+const callbackSaving = ref(false);
+const callbackForm = reactive({
+  analyteKey: '',
+  contactedName: '',
+  contactedRole: '',
+  contactedPhone: '',
+  outcome: 'CONFIRMED' as 'CALLED' | 'CONFIRMED' | 'UNSUCCESSFUL',
+  confirmedByName: '',
+  note: '',
+});
+const criticalValues = computed(() => result.value?.values.filter((value) => value.critical) ?? []);
 
 const canVerify = computed(() =>
   ['SUPER_ADMIN', 'LAB_ADMIN', 'SCIENTIST', 'PATHOLOGIST'].includes(auth.role ?? ''),
@@ -129,12 +156,48 @@ async function openItem(item: ResultWorklistItem): Promise<void> {
 }
 
 async function loadHistory(resultId: string): Promise<void> {
-  const [versionRows, executionRows] = await Promise.all([
+  const [versionRows, executionRows, callbackRows] = await Promise.all([
     api.get<ResultVersion[]>(`/results/${resultId}/versions`).catch(() => []),
     api.get<RuleExecution[]>(`/results/${resultId}/executions`).catch(() => []),
+    api.get<CriticalCallback[]>(`/results/${resultId}/critical-callbacks`).catch(() => []),
   ]);
   versions.value = versionRows;
   executions.value = executionRows;
+  callbacks.value = callbackRows;
+}
+
+function openCallback(): void {
+  callbackForm.analyteKey = criticalValues.value.length === 1 ? criticalValues.value[0]!.analyteKey : '';
+  callbackForm.contactedName = '';
+  callbackForm.contactedRole = '';
+  callbackForm.contactedPhone = '';
+  callbackForm.outcome = 'CONFIRMED';
+  callbackForm.confirmedByName = '';
+  callbackForm.note = '';
+  callbackOpen.value = true;
+}
+
+async function saveCallback(): Promise<void> {
+  if (!result.value || callbackForm.contactedName.trim().length < 1) return;
+  callbackSaving.value = true;
+  try {
+    await api.post(`/results/${result.value.id}/critical-callbacks`, {
+      analyteKey: callbackForm.analyteKey || undefined,
+      contactedName: callbackForm.contactedName.trim(),
+      contactedRole: callbackForm.contactedRole.trim() || undefined,
+      contactedPhone: callbackForm.contactedPhone.trim() || undefined,
+      outcome: callbackForm.outcome,
+      confirmedByName: callbackForm.confirmedByName.trim() || undefined,
+      note: callbackForm.note.trim() || undefined,
+    });
+    callbackOpen.value = false;
+    await loadHistory(result.value.id);
+    toast.success('Critical call-back logged', 'The entry is retained with the result.');
+  } catch (caught) {
+    toast.error('Could not log call-back', apiErrorMessage(caught));
+  } finally {
+    callbackSaving.value = false;
+  }
 }
 
 async function save(): Promise<void> {
@@ -418,6 +481,28 @@ watch(discipline, () => {
             >
               <AppIcon name="alert" :size="12" /> Acknowledge critical value
             </button>
+            <div class="mt-4 border-t border-danger/20 pt-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="font-mono text-[9px] uppercase tracking-wide2 text-danger">Call-back log</p>
+                <button type="button" class="btn btn-secondary btn-sm" @click="openCallback">
+                  <AppIcon name="send" :size="12" /> Log call-back
+                </button>
+              </div>
+              <p v-if="callbacks.length === 0" class="mt-2 text-muted">No call-back entries yet.</p>
+              <ul v-else class="mt-2 space-y-2">
+                <li v-for="callback in callbacks" :key="callback.id" class="border-l border-danger/30 pl-3">
+                  <p class="text-ink">
+                    {{ callback.contactedName }}<span v-if="callback.contactedRole"> · {{ callback.contactedRole }}</span>
+                    <span class="ml-2 font-mono text-[9px] uppercase text-muted">{{ callback.outcome }}</span>
+                  </p>
+                  <p class="mt-0.5 text-muted">
+                    {{ dateTime(callback.calledAt) }}<span v-if="callback.confirmedByName"> · confirmed by {{ callback.confirmedByName }}</span>
+                    <span v-if="callback.contactedPhone"> · {{ callback.contactedPhone }}</span>
+                  </p>
+                  <p v-if="callback.note" class="mt-1 text-muted">{{ callback.note }}</p>
+                </li>
+              </ul>
+            </div>
           </div>
 
           <div class="overflow-x-auto">
@@ -568,6 +653,59 @@ watch(discipline, () => {
         </div>
       </section>
     </div>
+
+    <AppModal v-model="callbackOpen" title="Log critical call-back" :persistent="callbackSaving">
+      <div class="space-y-4">
+        <p class="text-sm leading-relaxed text-muted">
+          Record who was spoken to, when they confirmed receipt, and the action agreed. Entries are append-only.
+        </p>
+        <FormField v-if="criticalValues.length > 1" label="Critical analyte" for-id="callback-analyte" required>
+          <SearchSelect
+            id="callback-analyte"
+            v-model="callbackForm.analyteKey"
+            :options="criticalValues.map((value) => ({ value: value.analyteKey, label: value.analyteName ?? value.analyteKey }))"
+            placeholder="Select critical analyte"
+          />
+        </FormField>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <FormField label="Contacted person" for-id="callback-person" required>
+            <input id="callback-person" v-model="callbackForm.contactedName" class="input" placeholder="Dr Adeyemi" />
+          </FormField>
+          <FormField label="Role" for-id="callback-role" optional>
+            <input id="callback-role" v-model="callbackForm.contactedRole" class="input" placeholder="Referring clinician" />
+          </FormField>
+          <FormField label="Phone" for-id="callback-phone" optional>
+            <input id="callback-phone" v-model="callbackForm.contactedPhone" class="input" placeholder="+234 803 000 0000" />
+          </FormField>
+          <FormField label="Outcome" for-id="callback-outcome" required>
+            <SearchSelect
+              id="callback-outcome"
+              v-model="callbackForm.outcome"
+              :options="[ { value: 'CONFIRMED', label: 'Confirmed receipt' }, { value: 'CALLED', label: 'Called, awaiting confirmation' }, { value: 'UNSUCCESSFUL', label: 'Unable to reach' } ]"
+              placeholder="Select outcome"
+            />
+          </FormField>
+        </div>
+        <FormField label="Confirmed by" for-id="callback-confirmed" optional>
+          <input id="callback-confirmed" v-model="callbackForm.confirmedByName" class="input" placeholder="Who confirmed receipt?" />
+        </FormField>
+        <FormField label="Call note" for-id="callback-note" optional>
+          <VoiceDictation
+            class="mb-2"
+            label="Dictate call note"
+            hint="Speak who was called, when and the action agreed."
+            @append="(text) => (callbackForm.note = callbackForm.note.trim() ? callbackForm.note.trim() + ' ' + text : text)"
+          />
+          <textarea id="callback-note" v-model="callbackForm.note" class="textarea min-h-[80px]" placeholder="Called Dr Adeyemi at 14:20; repeat potassium requested." />
+        </FormField>
+      </div>
+      <template #footer>
+        <button type="button" class="btn btn-ghost" :disabled="callbackSaving" @click="callbackOpen = false">Cancel</button>
+        <button type="button" class="btn btn-primary" :disabled="callbackSaving || !callbackForm.contactedName.trim()" @click="saveCallback">
+          {{ callbackSaving ? 'Saving…' : 'Save call-back' }}
+        </button>
+      </template>
+    </AppModal>
 
     <AppModal v-model="ackOpen" title="Acknowledge critical value" :persistent="acknowledging">
       <div class="space-y-4">

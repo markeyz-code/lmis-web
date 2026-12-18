@@ -34,6 +34,21 @@ const loading = ref(false);
 const error = ref<string | null>(null);
 const fieldErrors = reactive<Record<string, string>>({});
 const result = ref<CaseDetail | null>(null);
+interface PatientDuplicate {
+  id: string;
+  mrn: string;
+  firstName: string;
+  lastName: string;
+  sex: string;
+  dateOfBirth: string | null;
+  age: number | null;
+  phone: string | null;
+  score: number;
+  reasons: string[];
+}
+const duplicateCandidates = ref<PatientDuplicate[]>([]);
+const duplicateChecking = ref(false);
+const duplicateChecked = ref(false);
 const pathologists = ref<UserSummary[]>([]);
 const formTop = ref<HTMLElement | null>(null);
 
@@ -136,6 +151,33 @@ function addSpecimen(): void {
 function removeSpecimen(index: number): void {
   if (form.specimens.length <= 1) return;
   form.specimens.splice(index, 1);
+}
+
+async function checkDuplicates(): Promise<void> {
+  duplicateChecking.value = true;
+  duplicateChecked.value = false;
+  try {
+    duplicateCandidates.value = await api.get<PatientDuplicate[]>('/patients/duplicates', {
+      mrn: form.mrn.trim() || undefined,
+      firstName: form.firstName.trim() || undefined,
+      lastName: form.lastName.trim() || undefined,
+      sex: form.sex || undefined,
+      dateOfBirth: form.dateOfBirth || undefined,
+      phone: form.phone.trim() || undefined,
+      nationalId: form.nationalId.trim() || undefined,
+    });
+    duplicateChecked.value = true;
+  } catch (caught) {
+    toast.error('Duplicate check failed', apiErrorMessage(caught));
+  } finally {
+    duplicateChecking.value = false;
+  }
+}
+
+function useDuplicateMrn(candidate: PatientDuplicate): void {
+  form.mrn = candidate.mrn;
+  toast.success('Existing MRN selected', candidate.mrn);
+  duplicateCandidates.value = [];
 }
 
 function clearErrors(): void {
@@ -511,6 +553,36 @@ onMounted(async () => {
                 placeholder="Ikeja, Lagos"
               />
             </FormField>
+          </div>
+        </div>
+        <div class="border-t border-line p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="label-caps">Duplicate check</p>
+              <p class="mt-1 text-xs text-muted">
+                Check MRN, phone, name and date of birth before creating a new patient.
+              </p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" :disabled="duplicateChecking" @click="checkDuplicates">
+              <AppIcon name="search" :size="13" />
+              {{ duplicateChecking ? 'Checking…' : 'Check for duplicates' }}
+            </button>
+          </div>
+          <div v-if="duplicateChecked && duplicateCandidates.length === 0" class="mt-3 border border-line bg-canvas p-3 text-xs text-muted">
+            No likely duplicate found. You can continue registration.
+          </div>
+          <div v-if="duplicateCandidates.length > 0" class="mt-3 space-y-2">
+            <p class="text-xs text-danger">
+              {{ duplicateCandidates.length }} possible duplicate{{ duplicateCandidates.length === 1 ? '' : 's' }} found. Review before registering.
+            </p>
+            <div v-for="candidate in duplicateCandidates" :key="candidate.id" class="flex flex-wrap items-center justify-between gap-3 border border-line bg-canvas p-3">
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-ink">{{ candidate.firstName }} {{ candidate.lastName }}</p>
+                <p class="mono mt-0.5 text-[10px] text-muted">{{ candidate.mrn }} · {{ candidate.sex }}{{ candidate.dateOfBirth ? ` · ${candidate.dateOfBirth.slice(0, 10)}` : candidate.age !== null ? ` · ${candidate.age}y` : '' }}{{ candidate.phone ? ` · ${candidate.phone}` : '' }}</p>
+                <p class="mt-1 text-[10px] text-muted">{{ candidate.reasons.join(' · ') }}</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" @click="useDuplicateMrn(candidate)">Use this MRN</button>
+            </div>
           </div>
         </div>
       </section>
