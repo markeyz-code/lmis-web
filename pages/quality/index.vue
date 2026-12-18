@@ -29,6 +29,24 @@ const sendOutOpen = ref(false);
 const capaOpen = ref(false);
 const capaTarget = ref<NonConformance | null>(null);
 const tempTarget = ref<Equipment | null>(null);
+const calibrationOpen = ref(false);
+const maintenanceOpen = ref(false);
+const calibrationForm = reactive({
+  performedAt: '',
+  dueAt: '',
+  result: 'PASS',
+  standard: '',
+  lot: '',
+  notes: '',
+});
+const maintenanceForm = reactive({
+  type: 'PREVENTIVE',
+  startedAt: '',
+  completedAt: '',
+  description: '',
+  performedBy: '',
+  downtimeMinutes: 0,
+});
 const tempForm = reactive({ temperature: 0, minAllowed: 2, maxAllowed: 8, notes: '' });
 const equipmentForm = reactive({
   code: '',
@@ -60,6 +78,72 @@ const requestOptions = computed(() =>
   })),
 );
 const severityOptions = NC_SEVERITIES.map((value) => ({ value, label: value }));
+
+function openCalibration(): void {
+  calibrationForm.performedAt = new Date().toISOString().slice(0, 16);
+  calibrationForm.dueAt = '';
+  calibrationForm.result = 'PASS';
+  calibrationForm.standard = '';
+  calibrationForm.lot = '';
+  calibrationForm.notes = '';
+  calibrationOpen.value = true;
+}
+
+function openMaintenance(): void {
+  maintenanceForm.type = 'PREVENTIVE';
+  maintenanceForm.startedAt = new Date().toISOString().slice(0, 16);
+  maintenanceForm.completedAt = '';
+  maintenanceForm.description = '';
+  maintenanceForm.performedBy = '';
+  maintenanceForm.downtimeMinutes = 0;
+  maintenanceOpen.value = true;
+}
+
+async function recordCalibration(): Promise<void> {
+  if (!tempTarget.value) return;
+  saving.value = true;
+  try {
+    await api.post(`/quality/equipment/${tempTarget.value.id}/calibrations`, {
+      performedAt: new Date(calibrationForm.performedAt).toISOString(),
+      dueAt: calibrationForm.dueAt ? new Date(calibrationForm.dueAt).toISOString() : undefined,
+      result: calibrationForm.result,
+      standard: calibrationForm.standard || undefined,
+      lot: calibrationForm.lot || undefined,
+      notes: calibrationForm.notes || undefined,
+    });
+    calibrationOpen.value = false;
+    toast.success('Calibration recorded', tempTarget.value.name);
+    await load();
+  } catch (caught) {
+    toast.error('Could not record calibration', apiErrorMessage(caught));
+  } finally {
+    saving.value = false;
+  }
+}
+
+async function recordMaintenance(): Promise<void> {
+  if (!tempTarget.value) return;
+  saving.value = true;
+  try {
+    await api.post(`/quality/equipment/${tempTarget.value.id}/maintenance`, {
+      type: maintenanceForm.type,
+      startedAt: new Date(maintenanceForm.startedAt).toISOString(),
+      completedAt: maintenanceForm.completedAt
+        ? new Date(maintenanceForm.completedAt).toISOString()
+        : undefined,
+      description: maintenanceForm.description,
+      performedBy: maintenanceForm.performedBy || undefined,
+      downtimeMinutes: maintenanceForm.downtimeMinutes || undefined,
+    });
+    maintenanceOpen.value = false;
+    toast.success('Maintenance recorded', tempTarget.value.name);
+    await load();
+  } catch (caught) {
+    toast.error('Could not record maintenance', apiErrorMessage(caught));
+  } finally {
+    saving.value = false;
+  }
+}
 
 async function load(): Promise<void> {
   loading.value = true;
@@ -302,6 +386,14 @@ onMounted(load);
               Record
             </button>
           </div>
+          <div class="mt-4 flex flex-wrap gap-2 border-t border-line pt-3">
+            <button type="button" class="btn btn-secondary btn-sm" @click="openCalibration">
+              <AppIcon name="scale" :size="12" /> Record calibration
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" @click="openMaintenance">
+              <AppIcon name="beaker" :size="12" /> Record maintenance
+            </button>
+          </div>
           <div v-if="logs.length" class="mt-3 space-y-1">
             <p
               v-for="log in logs.slice(0, 5)"
@@ -413,6 +505,62 @@ onMounted(load);
         </table>
       </div>
     </section>
+
+    <AppModal v-model="calibrationOpen" title="Record calibration" :description="tempTarget?.name" :persistent="saving">
+      <div class="grid gap-3 sm:grid-cols-2">
+        <FormField label="Performed at" for-id="cal-performed" required>
+          <input id="cal-performed" v-model="calibrationForm.performedAt" type="datetime-local" class="input" />
+        </FormField>
+        <FormField label="Next calibration due" for-id="cal-due" optional>
+          <input id="cal-due" v-model="calibrationForm.dueAt" type="datetime-local" class="input" />
+        </FormField>
+        <FormField label="Result" for-id="cal-result" required>
+          <SearchSelect id="cal-result" v-model="calibrationForm.result" :options="[ { value: 'PASS', label: 'Pass' }, { value: 'FAIL', label: 'Fail' }, { value: 'ADJUSTED', label: 'Passed after adjustment' } ]" placeholder="Select result" />
+        </FormField>
+        <FormField label="Standard" for-id="cal-standard" optional>
+          <input id="cal-standard" v-model="calibrationForm.standard" class="input" placeholder="pH buffer / calibrator" />
+        </FormField>
+        <FormField label="Lot" for-id="cal-lot" optional>
+          <input id="cal-lot" v-model="calibrationForm.lot" class="input" />
+        </FormField>
+        <FormField label="Notes" for-id="cal-notes" optional>
+          <input id="cal-notes" v-model="calibrationForm.notes" class="input" />
+        </FormField>
+      </div>
+      <template #footer>
+        <button type="button" class="btn btn-ghost" :disabled="saving" @click="calibrationOpen = false">Cancel</button>
+        <button type="button" class="btn btn-primary" :disabled="saving || !calibrationForm.performedAt" @click="recordCalibration">Save calibration</button>
+      </template>
+    </AppModal>
+
+    <AppModal v-model="maintenanceOpen" title="Record maintenance" :description="tempTarget?.name" :persistent="saving">
+      <div class="grid gap-3 sm:grid-cols-2">
+        <FormField label="Type" for-id="maint-type" required>
+          <SearchSelect id="maint-type" v-model="maintenanceForm.type" :options="[ { value: 'PREVENTIVE', label: 'Preventive' }, { value: 'CORRECTIVE', label: 'Corrective' }, { value: 'CALIBRATION', label: 'Calibration' } ]" placeholder="Select type" />
+        </FormField>
+        <FormField label="Started at" for-id="maint-start" required>
+          <input id="maint-start" v-model="maintenanceForm.startedAt" type="datetime-local" class="input" />
+        </FormField>
+        <FormField label="Completed at" for-id="maint-end" optional>
+          <input id="maint-end" v-model="maintenanceForm.completedAt" type="datetime-local" class="input" />
+        </FormField>
+        <FormField label="Performed by" for-id="maint-by" optional>
+          <input id="maint-by" v-model="maintenanceForm.performedBy" class="input" />
+        </FormField>
+        <FormField label="Downtime (minutes)" for-id="maint-downtime" optional>
+          <input id="maint-downtime" v-model.number="maintenanceForm.downtimeMinutes" type="number" min="0" class="input" />
+        </FormField>
+        <div class="sm:col-span-2">
+          <FormField label="Description" for-id="maint-description" required>
+            <textarea id="maint-description" v-model="maintenanceForm.description" class="textarea min-h-[90px]" />
+          </FormField>
+        </div>
+      </div>
+      <template #footer>
+        <button type="button" class="btn btn-ghost" :disabled="saving" @click="maintenanceOpen = false">Cancel</button>
+        <button type="button" class="btn btn-primary" :disabled="saving || !maintenanceForm.startedAt || maintenanceForm.description.trim().length < 3" @click="recordMaintenance">Save maintenance</button>
+      </template>
+    </AppModal>
 
     <AppModal v-model="equipmentOpen" title="Add equipment" :persistent="saving"
       ><div class="grid gap-3 sm:grid-cols-2">

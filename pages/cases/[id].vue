@@ -15,6 +15,7 @@ definePageMeta({ title: 'Case detail', capabilities: ['cases'] });
 const route = useRoute();
 const auth = useAuthStore();
 const casesApi = useCases();
+const api = useApi();
 const toast = useToast();
 const documents = useDocuments();
 const { date, dateTime, name, sex } = useFormat();
@@ -79,6 +80,15 @@ const rejectSpecimen = ref<Specimen | null>(null);
 const rejectReason = ref('');
 const rejectCode = ref('OTHER');
 const rejectSaving = ref(false);
+
+const storageModal = ref(false);
+const storageSpecimen = ref<Specimen | null>(null);
+const storageForm = reactive({ location: '', retentionUntil: '', note: '' });
+const storageSaving = ref(false);
+const disposeModal = ref(false);
+const disposeSpecimen = ref<Specimen | null>(null);
+const disposeReason = ref('');
+const disposing = ref(false);
 
 const wsiModal = ref(false);
 const wsiSlide = ref<Slide | null>(null);
@@ -205,6 +215,66 @@ async function submitCut(): Promise<void> {
     toast.error('Could not record slide cutting', apiErrorMessage(caught));
   } finally {
     cutSaving.value = false;
+  }
+}
+
+function openStorage(specimen: Specimen): void {
+  storageSpecimen.value = specimen;
+  storageForm.location = specimen.storageLocation ?? '';
+  storageForm.retentionUntil = specimen.retentionUntil?.slice(0, 10) ?? '';
+  storageForm.note = '';
+  storageModal.value = true;
+}
+
+async function submitStorage(): Promise<void> {
+  if (!storageSpecimen.value || storageForm.location.trim().length < 1) return;
+  storageSaving.value = true;
+  try {
+    await api.post(`/specimens/${storageSpecimen.value.id}/store`, {
+      location: storageForm.location.trim(),
+      retentionUntil: storageForm.retentionUntil || undefined,
+      note: storageForm.note.trim() || undefined,
+    });
+    toast.success('Specimen stored', storageForm.location);
+    storageModal.value = false;
+    await load(true);
+  } catch (caught) {
+    toast.error('Could not store specimen', apiErrorMessage(caught));
+  } finally {
+    storageSaving.value = false;
+  }
+}
+
+async function retrieveSpecimen(specimen: Specimen): Promise<void> {
+  try {
+    await api.post(`/specimens/${specimen.id}/retrieve`, { reason: 'Retrieved from storage' });
+    toast.success('Specimen retrieved', specimen.label);
+    await load(true);
+  } catch (caught) {
+    toast.error('Could not retrieve specimen', apiErrorMessage(caught));
+  }
+}
+
+function openDispose(specimen: Specimen): void {
+  disposeSpecimen.value = specimen;
+  disposeReason.value = '';
+  disposeModal.value = true;
+}
+
+async function submitDispose(): Promise<void> {
+  if (!disposeSpecimen.value || disposeReason.value.trim().length < 5) return;
+  disposing.value = true;
+  try {
+    await api.post(`/specimens/${disposeSpecimen.value.id}/dispose`, {
+      reason: disposeReason.value.trim(),
+    });
+    toast.success('Specimen disposed', 'The disposal is recorded in the storage log.');
+    disposeModal.value = false;
+    await load(true);
+  } catch (caught) {
+    toast.error('Could not dispose specimen', apiErrorMessage(caught));
+  } finally {
+    disposing.value = false;
   }
 }
 
@@ -565,6 +635,13 @@ onMounted(async () => {
                   </div>
                 </div>
 
+                <p v-if="specimen.storageLocation || specimen.retentionUntil" class="mt-3 text-[11px] text-muted">
+                  <span class="label-caps mr-2">Storage</span>{{ specimen.storageLocation ?? '—' }}
+                  <span v-if="specimen.retentionUntil"> · retain until {{ date(specimen.retentionUntil) }}</span>
+                </p>
+                <p v-if="specimen.disposedAt" class="mt-3 border border-danger/30 bg-danger/[0.04] p-2.5 text-xs text-danger">
+                  Disposed {{ dateTime(specimen.disposedAt) }}<span v-if="specimen.disposalReason"> · {{ specimen.disposalReason }}</span>
+                </p>
                 <p
                   v-if="specimen.grossDescription"
                   class="mt-4 border-l border-line pl-3 text-xs leading-relaxed text-muted"
@@ -1072,6 +1149,34 @@ onMounted(async () => {
         <button type="button" class="btn btn-primary" :disabled="wsiSaving" @click="submitWsi">
           <AppIcon name="eye" :size="13" /> Link image
         </button>
+      </template>
+    </AppModal>
+
+    <AppModal v-model="storageModal" title="Store specimen" :description="storageSpecimen?.label" :persistent="storageSaving">
+      <div class="space-y-4">
+        <FormField label="Storage location" for-id="storage-location" required hint="Room, cabinet, shelf and box.">
+          <input id="storage-location" v-model="storageForm.location" class="input" placeholder="Archive room A / Shelf 3 / Box 12" />
+        </FormField>
+        <FormField label="Retention until" for-id="storage-retention" optional>
+          <input id="storage-retention" v-model="storageForm.retentionUntil" type="date" class="input" />
+        </FormField>
+        <FormField label="Note" for-id="storage-note" optional>
+          <input id="storage-note" v-model="storageForm.note" class="input" placeholder="Optional storage note" />
+        </FormField>
+      </div>
+      <template #footer>
+        <button type="button" class="btn btn-ghost" :disabled="storageSaving" @click="storageModal = false">Cancel</button>
+        <button type="button" class="btn btn-primary" :disabled="storageSaving || storageForm.location.trim().length < 1" @click="submitStorage">Store specimen</button>
+      </template>
+    </AppModal>
+
+    <AppModal v-model="disposeModal" title="Dispose specimen" :description="disposeSpecimen?.label" :persistent="disposing">
+      <FormField label="Disposal reason" for-id="dispose-reason" required>
+        <textarea id="dispose-reason" v-model="disposeReason" class="textarea min-h-[100px]" placeholder="Retention period expired; approved by laboratory manager..." />
+      </FormField>
+      <template #footer>
+        <button type="button" class="btn btn-ghost" :disabled="disposing" @click="disposeModal = false">Cancel</button>
+        <button type="button" class="btn btn-danger" :disabled="disposing || disposeReason.trim().length < 5" @click="submitDispose">Dispose</button>
       </template>
     </AppModal>
 
