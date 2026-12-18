@@ -33,6 +33,7 @@ const createOpen = ref(false);
 const createRequest = ref('');
 const createSpecimen = ref('Midstream urine');
 const createPlate = ref('CLED + blood agar');
+const createNotes = ref('');
 const isolateOrganism = ref('');
 const astAntibiotic = ref('');
 const astMethod = ref<'MIC' | 'DISK'>('MIC');
@@ -141,6 +142,7 @@ async function createCulture(): Promise<void> {
       specimenType: createSpecimen.value,
       plateType: createPlate.value,
       media: 'CLED',
+      notes: createNotes.value.trim() || null,
     });
     createOpen.value = false;
     toast.success('Culture created', 'Plate the specimen and begin incubation.');
@@ -543,6 +545,10 @@ onMounted(load);
         <FormField label="Plate/media" for-id="culture-plate"
           ><input id="culture-plate" v-model="createPlate" class="input"
         /></FormField>
+        <FormField label="Culture note" for-id="culture-notes">
+          <VoiceDictation class="mb-2" label="Dictate culture note" hint="Speak the specimen appearance, plating detail or preliminary observation." @append="(text) => (createNotes = createNotes.trim() ? createNotes.trim() + ' ' + text : text)" />
+          <textarea id="culture-notes" v-model="createNotes" class="textarea min-h-[70px]" placeholder="Plate appearance, specimen quality or preliminary note" />
+        </FormField>
       </div>
       <template #footer
         ><button type="button" class="btn btn-ghost" @click="createOpen = false">Cancel</button
