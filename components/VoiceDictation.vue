@@ -8,8 +8,8 @@ const props = withDefaults(
     autoStart?: boolean;
   }>(),
   {
-    label: 'Tap to dictate',
-    hint: 'Speak naturally. Your recording is transcribed securely by the laboratory speech service; review the text before saving.',
+    label: 'Start live dictation',
+    hint: 'Speak naturally. Text appears as you speak. Review the transcript before saving.',
     disabled: false,
     prominent: false,
     autoStart: false,
@@ -46,12 +46,12 @@ onMounted(() => {
           @click="toggle"
         >
           <AppIcon :name="listening ? 'mic-off' : 'mic'" :size="prominent ? 17 : 13" />
-          {{ listening ? 'Stop and transcribe' : transcribing ? 'Transcribing with Deepgram…' : props.label }}
+          {{ listening ? 'Stop dictation' : transcribing ? 'Finishing transcription…' : props.label }}
         </button>
         <span v-if="listening" class="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-caps text-accent">
           <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" /> Listening — speak now
         </span>
-        <span v-else-if="!supported" class="text-[10px] text-muted">Use Chrome or Edge over HTTPS to dictate.</span>
+        <span v-else-if="!supported" class="text-[10px] text-muted">Use Chrome or Edge over HTTPS to dictate live.</span>
       </div>
       <p v-if="listening && interim" class="mt-2 rounded-lg border border-dashed border-accent/40 bg-white px-3 py-2 text-xs text-ink">
         {{ interim }}
