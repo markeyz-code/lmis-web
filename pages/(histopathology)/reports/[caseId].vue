@@ -225,6 +225,13 @@ onBeforeRouteLeave(() => {
 
 <template>
   <div>
+    <div
+      v-if="report && report.contextBound === false"
+      class="mb-5 border border-warning/40 bg-warning/[0.06] px-4 py-3 text-xs text-warning"
+    >
+      Issued before checklist versioning
+    </div>
+
     <PageHeader
       eyebrow="Synoptic reporting"
       :title="content?.title ?? 'Start a report'"
